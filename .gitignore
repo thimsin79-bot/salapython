@@ -6,3 +6,11 @@ venv/
 .venv/
 .vscode/
 .idea/
+.neon
+node_modules/
+.env.local
+.env.*.local
+*.log
+.vercel
+staticfiles/
+.env*
