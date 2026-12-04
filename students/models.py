@@ -40,5 +40,8 @@ class Student(models.Model):
 
     @property
     def rank(self):
+        annotated = getattr(self, "db_rank", None)
+        if annotated is not None:
+            return annotated
         higher = Student.objects.filter(average__gt=self.average).count()
         return higher + 1

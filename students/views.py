@@ -1,5 +1,6 @@
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import F, Q, Window
+from django.db.models.functions import Rank
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Student
@@ -63,7 +64,9 @@ def _apply_form(data, student):
 
 def student_list(request):
     query = request.GET.get("q", "").strip()
-    students = Student.objects.all()
+    students = Student.objects.annotate(
+        db_rank=Window(expression=Rank(), order_by=F("average").desc())
+    )
     if query:
         students = students.filter(_search_filter(query))
 
