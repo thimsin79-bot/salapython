@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ student.name }}</title>
+    <title>{{ student.name }} · Profile</title>
     <style>
         :root {
             --accent: #6366f1;
@@ -13,6 +13,10 @@
             --muted: #64748b;
             --line: #e8ecf4;
             --line-soft: #f1f5f9;
+            --surface-soft: #f8fafc;
+            --green: #059669;
+            --amber: #d97706;
+            --red: #dc2626;
         }
 
         * {
@@ -25,7 +29,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 32px 24px;
+            padding: 40px 24px;
             font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
             color: var(--ink);
             background:
@@ -36,232 +40,455 @@
 
         .card {
             width: 100%;
-            max-width: 460px;
+            max-width: 760px;
             background: #ffffff;
             border: 1px solid var(--line);
-            border-radius: 20px;
-            padding: 32px;
-            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(15, 23, 42, 0.04);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
         }
 
-        .profile {
+        .hero {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: 14px;
-            padding-bottom: 20px;
-            margin-bottom: 8px;
-            border-bottom: 1px solid var(--line-soft);
+            gap: 20px;
+            padding: 30px 32px;
+            background: var(--accent-gradient);
+            color: #ffffff;
         }
 
         .avatar {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 54px;
-            height: 54px;
+            width: 84px;
+            height: 84px;
             flex-shrink: 0;
-            border-radius: 16px;
-            background: var(--accent-gradient);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             color: #ffffff;
-            font-size: 1.3rem;
+            font-size: 2.1rem;
             font-weight: 700;
             text-transform: uppercase;
-            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.28);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 14px 28px rgba(30, 27, 75, 0.28);
         }
 
-        .profile h1 {
+        .hero-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .eyebrow {
+            margin: 0 0 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .hero-info h1 {
             margin: 0;
-            font-size: 1.45rem;
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .back {
+            position: absolute;
+            top: 22px;
+            right: 26px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .back:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--line-soft);
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .stat {
+            padding: 22px 24px;
+            background: #ffffff;
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #8a94a6;
+        }
+
+        .stat-value {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.6rem;
             font-weight: 700;
             letter-spacing: -0.01em;
             color: var(--ink);
         }
 
-        .profile .sub {
-            margin: 2px 0 0;
-            font-size: 0.85rem;
-            color: var(--muted);
+        .stat-value.green { color: var(--green); }
+        .stat-value.amber { color: var(--amber); }
+
+        .body {
+            padding: 28px 32px 32px;
         }
 
-        .field {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--line-soft);
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
         }
 
-        .field:last-of-type {
-            border-bottom: none;
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            background: var(--surface-soft);
         }
 
-        .field .label {
+        .panel h2 {
+            margin: 0 0 6px;
             font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.08em;
             color: #8a94a6;
         }
 
-        .field .value {
-            font-size: 0.95rem;
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .row .label {
+            font-size: 0.85rem;
             font-weight: 600;
+            color: var(--muted);
+        }
+
+        .row .value {
+            font-size: 0.92rem;
+            font-weight: 700;
             color: var(--ink);
+            text-align: right;
         }
 
         .badge {
             display: inline-block;
             padding: 4px 12px;
             border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .badge.male { background: #eff6ff; color: #2563eb; }
+        .badge.female { background: #fdf2f8; color: #db2777; }
+        .badge.class { background: #eef2ff; color: var(--accent-strong); }
+        .badge.rank { background: #fef3c7; color: #b45309; }
+
+        .badge.excellent { background: #ecfdf5; color: var(--green); }
+        .badge.verygood { background: #eff6ff; color: #2563eb; }
+        .badge.good { background: #eef2ff; color: var(--accent-strong); }
+        .badge.fair { background: #fffbeb; color: var(--amber); }
+        .badge.pass { background: #fff7ed; color: #ea580c; }
+        .badge.fail { background: #fef2f2; color: var(--red); }
+
+        .progress {
+            margin-top: 14px;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
             font-size: 0.78rem;
             font-weight: 700;
+            color: var(--muted);
         }
 
-        .badge.male {
-            background: #eff6ff;
-            color: #2563eb;
+        .progress-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #e5e9f2;
+            overflow: hidden;
         }
 
-        .badge.female {
-            background: #fdf2f8;
-            color: #db2777;
-        }
-
-        .badge.class {
-            background: #eef2ff;
-            color: var(--accent-strong);
-        }
-
-        .badge.score {
-            background: #ecfdf5;
-            color: #059669;
-        }
-
-        .badge.rank {
-            background: #fef3c7;
-            color: #b45309;
-        }
-
-        .badge.mention {
-            background: #eef2ff;
-            color: var(--accent-strong);
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            margin-top: 26px;
-            padding: 12px 20px;
-            border-radius: 11px;
+        .progress-bar {
+            height: 100%;
+            border-radius: 999px;
             background: var(--accent-gradient);
-            color: #ffffff;
-            font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.28);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
         }
 
-        .back-link:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 14px 26px rgba(99, 102, 241, 0.35);
+        .standing-note {
+            margin: 16px 0 0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #eef2ff;
+            color: var(--accent-strong);
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.45;
         }
 
-        .detail-actions {
+        .actions {
             display: flex;
             gap: 10px;
             margin-top: 26px;
         }
 
-        .detail-actions .action-btn {
+        .btn {
             flex: 1;
-            padding: 11px 16px;
-            border-radius: 11px;
-            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.86rem;
             font-weight: 700;
             text-align: center;
             text-decoration: none;
-            transition: transform 0.15s ease, background 0.15s ease;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
 
-        .detail-actions .action-btn:hover {
+        .btn:hover {
             transform: translateY(-1px);
         }
 
-        .action-btn.edit {
-            background: #eef2ff;
-            color: var(--accent-strong);
+        .btn.edit {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.28);
         }
 
-        .action-btn.delete {
+        .btn.edit:hover {
+            box-shadow: 0 14px 26px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn.delete {
             background: #fef2f2;
-            color: #dc2626;
+            color: var(--red);
         }
 
-        @media (max-width: 520px) {
+        .btn.delete:hover {
+            background: #fee2e2;
+        }
+
+        @media (max-width: 640px) {
             body {
                 padding: 20px 14px;
             }
 
-            .card {
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 26px 22px;
+            }
+
+            .back {
+                position: static;
+                order: -1;
+                margin-bottom: 4px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 22px;
+                text-align: left;
+                border-bottom: 1px solid var(--line-soft);
+            }
+
+            .stat:last-child {
+                border-bottom: none;
+            }
+
+            .stat-value {
+                margin-top: 0;
+                font-size: 1.25rem;
+            }
+
+            .body {
                 padding: 22px;
-                border-radius: 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
             }
         }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="profile">
+        <header class="hero">
+            <a class="back" href="{% url 'students:student_list' %}">&lsaquo; All students</a>
             <span class="avatar">{{ student.name|first }}</span>
-            <div>
+            <div class="hero-info">
+                <p class="eyebrow">Student Profile</p>
                 <h1>{{ student.name }}</h1>
-                <p class="sub">{{ student.class_name }}</p>
+                <div class="hero-meta">
+                    <span class="chip">{{ student.class_name }}</span>
+                    <span class="chip">{{ student.gender }}</span>
+                    <span class="chip">{{ student.mention }}</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="stat-label">Score</span>
+                <span class="stat-value">{{ student.score|floatformat:2 }}</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Average</span>
+                <span class="stat-value green">{{ student.average|floatformat:2 }}</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Rank</span>
+                <span class="stat-value amber">#{{ student.rank }}</span>
             </div>
         </div>
 
-        <div class="field">
-            <span class="label">Gender</span>
-            <span class="value"><span class="badge {{ student.gender|lower }}">{{ student.gender }}</span></span>
-        </div>
+        <div class="body">
+            <div class="grid">
+                <section class="panel">
+                    <h2>Personal Information</h2>
+                    <div class="row">
+                        <span class="label">Full name</span>
+                        <span class="value">{{ student.name }}</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Gender</span>
+                        <span class="value"><span class="badge {{ student.gender|lower }}">{{ student.gender }}</span></span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Class</span>
+                        <span class="value"><span class="badge class">{{ student.class_name }}</span></span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Subject</span>
+                        <span class="value">{{ student.subject }}</span>
+                    </div>
+                </section>
 
-        <div class="field">
-            <span class="label">Class</span>
-            <span class="value"><span class="badge class">{{ student.class_name }}</span></span>
-        </div>
+                <section class="panel">
+                    <h2>Academic Performance</h2>
+                    <div class="progress">
+                        <div class="progress-head">
+                            <span>Average score</span>
+                            <span>{{ student.average|floatformat:1 }} / 100</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-bar" style="width: {% widthratio student.average 100 100 %}%;"></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span class="label">Score</span>
+                        <span class="value">{{ student.score|floatformat:2 }}</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Rank</span>
+                        <span class="value"><span class="badge rank">#{{ student.rank }}</span></span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Mention</span>
+                        <span class="value">
+                            {% if student.average >= 90 %}
+                                <span class="badge excellent">{{ student.mention }}</span>
+                            {% elif student.average >= 80 %}
+                                <span class="badge verygood">{{ student.mention }}</span>
+                            {% elif student.average >= 70 %}
+                                <span class="badge good">{{ student.mention }}</span>
+                            {% elif student.average >= 60 %}
+                                <span class="badge fair">{{ student.mention }}</span>
+                            {% elif student.average >= 50 %}
+                                <span class="badge pass">{{ student.mention }}</span>
+                            {% else %}
+                                <span class="badge fail">{{ student.mention }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p class="standing-note">
+                        {% if student.average >= 90 %}
+                            Outstanding performance — keep up the excellent work.
+                        {% elif student.average >= 80 %}
+                            Strong results — a little more push takes this to the top.
+                        {% elif student.average >= 70 %}
+                            Solid progress — focus on weaker subjects to climb higher.
+                        {% elif student.average >= 60 %}
+                            Steady improvement needed — extra practice will help.
+                        {% elif student.average >= 50 %}
+                            Passing, but there is clear room to grow.
+                        {% else %}
+                            Needs support — schedule extra study time with a teacher.
+                        {% endif %}
+                    </p>
+                </section>
+            </div>
 
-        <div class="field">
-            <span class="label">Subject</span>
-            <span class="value">{{ student.subject }}</span>
+            <div class="actions">
+                <a class="btn edit" href="{% url 'students:student_edit' student.id %}">Edit Profile</a>
+                <a class="btn delete" href="{% url 'students:student_delete' student.id %}">Delete Student</a>
+            </div>
         </div>
-
-        <div class="field">
-            <span class="label">Score</span>
-            <span class="value"><span class="badge score">{{ student.score }}</span></span>
-        </div>
-
-        <div class="field">
-            <span class="label">Average</span>
-            <span class="value">{{ student.average }}</span>
-        </div>
-
-        <div class="field">
-            <span class="label">Rank</span>
-            <span class="value"><span class="badge rank">#{{ student.rank }}</span></span>
-        </div>
-
-        <div class="field">
-            <span class="label">Mention</span>
-            <span class="value"><span class="badge mention">{{ student.mention }}</span></span>
-        </div>
-
-        <div class="detail-actions">
-            <a class="action-btn edit" href="{% url 'students:student_edit' student.id %}">Edit</a>
-            <a class="action-btn delete" href="{% url 'students:student_delete' student.id %}">Delete</a>
-        </div>
-
-        <a class="back-link" href="{% url 'students:student_list' %}">&lsaquo; Back to list</a>
     </div>
 </body>
 </html>
