@@ -19,7 +19,7 @@ STUDENTS = [
     {"id": 13, "name": "Vong Sovan", "gender": "Female", "class_name": "Class B", "subject": "English", "score": 89.5, "average": 89.8},
 ]
 
-FIELDS = ("name", "gender", "class_name", "subject", "score", "average")
+FIELDS = ("name", "gender", "class_name", "subject", "score", "average", "photo")
 
 
 def _mention(average):
@@ -55,8 +55,8 @@ def _form_data(request, student=None):
     if request.method == "POST":
         return {field: request.POST.get(field, "") for field in FIELDS}
     if student:
-        return {field: student[field] for field in FIELDS}
-    return {"name": "", "gender": "Male", "class_name": "Class A", "subject": "", "score": "", "average": ""}
+        return {field: student.get(field, "") for field in FIELDS}
+    return {"name": "", "gender": "Male", "class_name": "Class A", "subject": "", "score": "", "average": "", "photo": ""}
 
 
 def _apply_form(data, student):
@@ -76,6 +76,7 @@ def _apply_form(data, student):
             "subject": (data.get("subject") or "").strip() or "General",
             "score": score,
             "average": average,
+            "photo": (data.get("photo") or "").strip(),
         }
     )
 
