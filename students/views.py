@@ -3,9 +3,10 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
-from django.db.models import F, Q, Window
+from django.db.models import Avg, Count, F, Q, Window
 from django.db.models.functions import Rank
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import SignupForm
@@ -22,6 +23,17 @@ MENTION_RANGES = (
     ("Pass", 50, 60),
     ("Fail", 0, 50),
 )
+
+MENTION_ORDER = [label for label, _low, _high in MENTION_RANGES]
+
+MENTION_COLORS = {
+    "Excellent": "#059669",
+    "Very Good": "#2563eb",
+    "Good": "#6366f1",
+    "Fair": "#d97706",
+    "Pass": "#ea580c",
+    "Fail": "#dc2626",
+}
 
 
 def _search_filter(query):
@@ -66,6 +78,69 @@ def _apply_form(data, student):
     student.score = score
     student.average = average
     student.photo = (data.get("photo") or "").strip()
+
+
+@login_required
+def dashboard(request):
+    students = Student.objects.all()
+    total = students.count()
+    average = students.aggregate(avg=Avg("average"))["avg"] or 0
+    passed = students.filter(average__gte=50).count()
+    pass_rate = round(passed * 100 / total) if total else 0
+    top_student = students.order_by("-average", "name").first()
+
+    class_rows = (
+        students.values("class_name")
+        .annotate(avg=Avg("average"), count=Count("id"))
+        .order_by("-avg")
+    )
+    classes = [
+        {
+            "name": row["class_name"],
+            "avg": round(row["avg"] or 0, 1),
+            "count": row["count"],
+            "pct": max(0, min(round(row["avg"] or 0), 100)),
+        }
+        for row in class_rows
+    ]
+
+    counts = {label: 0 for label in MENTION_ORDER}
+    for student in students:
+        counts[student.mention] = counts.get(student.mention, 0) + 1
+
+    mention_legend = []
+    segments = []
+    cursor = 0.0
+    for label in MENTION_ORDER:
+        count = counts[label]
+        pct = (count * 100 / total) if total else 0
+        color = MENTION_COLORS[label]
+        mention_legend.append(
+            {"label": label, "count": count, "pct": round(pct), "color": color}
+        )
+        if count:
+            segments.append(f"{color} {cursor:.2f}% {cursor + pct:.2f}%")
+            cursor += pct
+    mention_gradient = (
+        f"conic-gradient({', '.join(segments)})"
+        if segments
+        else "conic-gradient(#e5e9f2 0% 100%)"
+    )
+
+    context = {
+        "title": "Dashboard",
+        "total": total,
+        "average": average,
+        "pass_rate": pass_rate,
+        "top_student": top_student,
+        "classes": classes,
+        "mention_legend": mention_legend,
+        "mention_gradient": mention_gradient,
+        "recent": students.order_by("-created_at", "-id")[:5],
+        "top_students": students.order_by("-average", "name")[:5],
+        "today": timezone.localdate(),
+    }
+    return render(request, "students/dashboard.html", context)
 
 
 @login_required
@@ -146,27 +221,27 @@ def _safe_next_url(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("students:student_list")
+        return redirect("dashboard")
 
     form = AuthenticationForm(request, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
         login(request, form.get_user())
         messages.success(request, f"Welcome back, {form.get_user().get_username()}!")
-        return redirect(_safe_next_url(request) or "students:student_list")
+        return redirect(_safe_next_url(request) or "dashboard")
 
     return render(request, "students/login.html", {"form": form, "next": request.GET.get("next", "")})
 
 
 def signup_view(request):
     if request.user.is_authenticated:
-        return redirect("students:student_list")
+        return redirect("dashboard")
 
     form = SignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
         messages.success(request, "Your account has been created.")
-        return redirect("students:student_list")
+        return redirect("dashboard")
 
     return render(request, "students/signup.html", {"form": form})
 

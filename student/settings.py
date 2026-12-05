@@ -146,7 +146,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Authentication redirects
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "students:student_list"
+LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
 

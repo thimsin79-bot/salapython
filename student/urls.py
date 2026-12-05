@@ -21,8 +21,9 @@ from django.views.generic import RedirectView
 from students import views as auth_views
 
 urlpatterns = [
-    path('', RedirectView.as_view(pattern_name='login')),
+    path('', RedirectView.as_view(pattern_name='dashboard')),
     path('admin/', admin.site.urls),
+    path('dashboard/', auth_views.dashboard, name='dashboard'),
     path('accounts/login/', auth_views.login_view, name='login'),
     path('accounts/signup/', auth_views.signup_view, name='signup'),
     path('accounts/logout/', auth_views.logout_view, name='logout'),

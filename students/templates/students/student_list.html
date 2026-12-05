@@ -688,6 +688,7 @@
                 <span class="count">{{ page_obj.paginator.count }} student{{ page_obj.paginator.count|pluralize }}</span>
                 <div class="account">
                     {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard' %}">Dashboard</a>
                         <span class="account-name">{{ user.first_name|default:user.username }}</span>
                         <form method="post" action="{% url 'logout' %}">
                             {% csrf_token %}
