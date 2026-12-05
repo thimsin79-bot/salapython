@@ -1,6 +1,18 @@
 from django.db import models
 
 
+class Subject(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    code = models.CharField(max_length=20, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Student(models.Model):
     GENDER_CHOICES = [
         ("Male", "Male"),
@@ -14,6 +26,7 @@ class Student(models.Model):
     score = models.FloatField(default=0)
     average = models.FloatField(default=0)
     photo = models.CharField(max_length=500, blank=True, default="")
+    subjects = models.ManyToManyField(Subject, related_name="students", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

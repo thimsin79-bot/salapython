@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} · Student Manager</title>
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-strong: #4f46e5;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e8ecf4;
+            --line-soft: #f1f5f9;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 32px 24px;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(60rem 40rem at 5% -10%, rgba(99, 102, 241, 0.05) 0%, rgba(99, 102, 241, 0) 55%),
+                radial-gradient(55rem 38rem at 100% 0%, rgba(14, 165, 233, 0.04) 0%, rgba(14, 165, 233, 0) 55%);
+            background-attachment: fixed;
+        }
+
+        .page {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 14px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back:hover {
+            color: var(--accent-strong);
+        }
+
+        .student-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .messages {
+            display: grid;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .message {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .subject-list {
+            display: grid;
+            gap: 8px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding: 4px;
+            margin: 24px 0;
+        }
+
+        .subject-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .subject-item:hover {
+            border-color: #c7d2fe;
+            background: #fbfcff;
+        }
+
+        .subject-item input {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .subject-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .name {
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .meta {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .code {
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: var(--accent-strong);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .empty {
+            margin: 0;
+            padding: 18px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .empty a {
+            color: var(--accent-strong);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-ghost {
+            border: 1px solid var(--line);
+            background: #ffffff;
+            color: var(--muted);
+        }
+
+        .btn-ghost:hover {
+            background: var(--line-soft);
+        }
+
+        .btn-primary {
+            border: none;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 14px 26px rgba(99, 102, 241, 0.32);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .card {
+                padding: 22px;
+                border-radius: 16px;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <a class="back" href="{% url 'students:student_detail' student.id %}">&lsaquo; {{ student.name }}</a>
+
+            <div class="student-head">
+                <span class="avatar">{{ student.name|first }}</span>
+                <div>
+                    <h1>Assign subjects</h1>
+                    <p class="subtitle">{{ student.name }} &middot; {{ student.class_name }}</p>
+                </div>
+            </div>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'students:student_subjects' student.id %}">
+                {% csrf_token %}
+                <div class="subject-list">
+                    {% for subject in all_subjects %}
+                        <label class="subject-item">
+                            <input type="checkbox" name="subjects" value="{{ subject.id }}" {% if subject.id in assigned_ids %}checked{% endif %}>
+                            <span class="subject-info">
+                                <span class="name">{{ subject.name }}</span>
+                                <span class="meta">{{ subject.student_count }} student{{ subject.student_count|pluralize }} enrolled</span>
+                            </span>
+                            {% if subject.code %}<span class="code">{{ subject.code }}</span>{% endif %}
+                        </label>
+                    {% empty %}
+                        <p class="empty">No subjects yet. <a href="{% url 'students:subject_list' %}">Create a subject</a> first.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="actions">
+                    <a class="btn btn-ghost" href="{% url 'students:student_detail' student.id %}">Cancel</a>
+                    <button class="btn btn-primary" type="submit">Save subjects</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

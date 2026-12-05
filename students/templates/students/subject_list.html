@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} · Student Manager</title>
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-strong: #4f46e5;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e8ecf4;
+            --line-soft: #f1f5f9;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 32px 24px;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(60rem 40rem at 5% -10%, rgba(99, 102, 241, 0.05) 0%, rgba(99, 102, 241, 0) 55%),
+                radial-gradient(55rem 38rem at 100% 0%, rgba(14, 165, 233, 0.04) 0%, rgba(14, 165, 233, 0) 55%);
+            background-attachment: fixed;
+        }
+
+        .page {
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .account a {
+            color: var(--accent-strong);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .account a:hover {
+            text-decoration: underline;
+        }
+
+        .account-name {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .account button {
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .account button:hover {
+            color: var(--ink);
+        }
+
+        .messages {
+            display: grid;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .message {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            background: #eef2ff;
+            color: var(--accent-strong);
+        }
+
+        .message.success {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 24px 0 26px;
+        }
+
+        .add-form input {
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: #ffffff;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.86rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .add-form input[name="name"] {
+            flex: 1 1 240px;
+        }
+
+        .add-form input[name="code"] {
+            flex: 0 1 150px;
+        }
+
+        .add-form input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-primary {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 11px;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px rgba(99, 102, 241, 0.32);
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 16px;
+        }
+
+        .subject-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+        }
+
+        .subject-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .subject-name {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .code {
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: var(--accent-strong);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .subject-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .assigned {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 26px;
+        }
+
+        .pill {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--line-soft);
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .empty {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .subject-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 4px;
+        }
+
+        .btn-assign {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.22);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-assign:hover {
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .card {
+                padding: 22px;
+                border-radius: 16px;
+            }
+
+            .add-form input[name="code"] {
+                flex: 1 1 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h1>{{ title }}</h1>
+                    <p class="subtitle">Create subjects and assign them to students.</p>
+                </div>
+                <div class="header-meta">
+                    <span>{{ subjects|length }} subject{{ subjects|length|pluralize }}</span>
+                    <div class="account">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}">Dashboard</a>
+                            <a href="{% url 'students:student_list' %}">Students</a>
+                            <span class="account-name">{{ user.first_name|default:user.username }}</span>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit">Logout</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}">Sign in</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if error %}
+                <div class="messages"><div class="message error">{{ error }}</div></div>
+            {% endif %}
+
+            <form class="add-form" method="post" action="{% url 'students:subject_list' %}">
+                {% csrf_token %}
+                <input type="text" name="name" placeholder="Subject name" aria-label="Subject name" required>
+                <input type="text" name="code" placeholder="Code (optional)" aria-label="Subject code">
+                <button class="btn-primary" type="submit">+ Add Subject</button>
+            </form>
+
+            <div class="subjects-grid">
+                {% for subject in subjects %}
+                    <article class="subject-card">
+                        <div class="subject-top">
+                            <span class="subject-name">{{ subject.name }}</span>
+                            {% if subject.code %}<span class="code">{{ subject.code }}</span>{% endif %}
+                        </div>
+                        <span class="subject-meta">{{ subject.student_count }} student{{ subject.student_count|pluralize }} assigned</span>
+                        <div class="assigned">
+                            {% for student in subject.students.all|slice:":4" %}
+                                <span class="pill">{{ student.name }}</span>
+                            {% empty %}
+                                <span class="empty">No students yet</span>
+                            {% endfor %}
+                            {% if subject.student_count > 4 %}
+                                <span class="pill">+{{ subject.student_count|add:"-4" }} more</span>
+                            {% endif %}
+                        </div>
+                        <div class="subject-actions">
+                            <a class="btn-assign" href="{% url 'students:subject_detail' subject.id %}">Assign students</a>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="empty">No subjects yet. Add your first subject above.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

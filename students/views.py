@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import SignupForm
-from .models import Student
+from .models import Student, Subject
 
 FIELDS = ("name", "gender", "class_name", "subject", "score", "average", "photo")
 
@@ -141,6 +141,69 @@ def dashboard(request):
         "today": timezone.localdate(),
     }
     return render(request, "students/dashboard.html", context)
+
+
+@login_required
+def subject_list(request):
+    error = ""
+    if request.method == "POST":
+        name = (request.POST.get("name") or "").strip()
+        code = (request.POST.get("code") or "").strip()
+        if not name:
+            error = "Subject name is required."
+        elif Subject.objects.filter(name__iexact=name).exists():
+            error = f'"{name}" already exists.'
+        else:
+            Subject.objects.create(name=name, code=code)
+            messages.success(request, f'Subject "{name}" added.')
+            return redirect("students:subject_list")
+
+    subjects = (
+        Subject.objects.annotate(student_count=Count("students"))
+        .prefetch_related("students")
+        .order_by("name")
+    )
+    context = {"title": "Subjects", "subjects": subjects, "error": error}
+    return render(request, "students/subject_list.html", context)
+
+
+@login_required
+def subject_detail(request, subject_id):
+    subject = get_object_or_404(Subject, id=subject_id)
+
+    if request.method == "POST":
+        selected = Student.objects.filter(id__in=request.POST.getlist("students"))
+        subject.students.set(selected)
+        messages.success(request, f"Updated students for {subject.name}.")
+        return redirect("students:subject_detail", subject_id=subject.id)
+
+    context = {
+        "title": subject.name,
+        "subject": subject,
+        "all_students": Student.objects.order_by("name"),
+        "assigned_ids": set(subject.students.values_list("id", flat=True)),
+    }
+    return render(request, "students/subject_detail.html", context)
+
+
+@login_required
+def student_subjects(request, student_id):
+    student = get_object_or_404(Student, id=student_id)
+
+    if request.method == "POST":
+        student.subjects.set(Subject.objects.filter(id__in=request.POST.getlist("subjects")))
+        messages.success(request, f"Subjects updated for {student.name}.")
+        return redirect("students:student_detail", student_id=student.id)
+
+    context = {
+        "title": f"Subjects · {student.name}",
+        "student": student,
+        "all_subjects": Subject.objects.annotate(
+            student_count=Count("students")
+        ).order_by("name"),
+        "assigned_ids": set(student.subjects.values_list("id", flat=True)),
+    }
+    return render(request, "students/student_subjects.html", context)
 
 
 @login_required
