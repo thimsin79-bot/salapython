@@ -1,8 +1,14 @@
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.db.models import F, Q, Window
 from django.db.models.functions import Rank
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
+from .forms import SignupForm
 from .models import Student
 
 FIELDS = ("name", "gender", "class_name", "subject", "score", "average", "photo")
@@ -76,6 +82,7 @@ def student_list(request):
     return render(request, "students/student_list.html", context)
 
 
+@login_required
 def student_add(request):
     error = ""
     data = _form_data(request)
@@ -91,6 +98,7 @@ def student_add(request):
     return render(request, "students/student_form.html", context)
 
 
+@login_required
 def student_edit(request, student_id):
     student = get_object_or_404(Student, id=student_id)
 
@@ -107,6 +115,7 @@ def student_edit(request, student_id):
     return render(request, "students/student_form.html", context)
 
 
+@login_required
 def student_delete(request, student_id):
     student = get_object_or_404(Student, id=student_id)
 
@@ -120,3 +129,47 @@ def student_delete(request, student_id):
 def student_detail(request, student_id):
     student = get_object_or_404(Student, id=student_id)
     return render(request, "students/student_detail.html", {"student": student})
+
+
+def _safe_next_url(request):
+    next_url = request.POST.get("next") or request.GET.get("next")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return next_url
+    return None
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("students:student_list")
+
+    form = AuthenticationForm(request, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        login(request, form.get_user())
+        messages.success(request, f"Welcome back, {form.get_user().get_username()}!")
+        return redirect(_safe_next_url(request) or "students:student_list")
+
+    return render(request, "students/login.html", {"form": form, "next": request.GET.get("next", "")})
+
+
+def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect("students:student_list")
+
+    form = SignupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, "Your account has been created.")
+        return redirect("students:student_list")
+
+    return render(request, "students/signup.html", {"form": form})
+
+
+def logout_view(request):
+    logout(request)
+    messages.success(request, "You have been signed out.")
+    return redirect("login")
