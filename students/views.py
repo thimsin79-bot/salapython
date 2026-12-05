@@ -68,6 +68,7 @@ def _apply_form(data, student):
     student.photo = (data.get("photo") or "").strip()
 
 
+@login_required
 def student_list(request):
     query = request.GET.get("q", "").strip()
     students = Student.objects.annotate(
@@ -126,6 +127,7 @@ def student_delete(request, student_id):
     return render(request, "students/student_delete.html", {"title": "Delete Student", "student": student})
 
 
+@login_required
 def student_detail(request, student_id):
     student = get_object_or_404(Student, id=student_id)
     return render(request, "students/student_detail.html", {"student": student})
